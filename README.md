@@ -1,5 +1,14 @@
 # 米饭云盘
 
+[![GitHub stars](https://img.shields.io/github/stars/AndySkaura/mifun-storage?style=flat)](https://github.com/AndySkaura/mifun-storage/stargazers)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Docker Pulls](https://img.shields.io/docker/pulls/andyskaura/mifun-storage)](https://hub.docker.com/r/andyskaura/mifun-storage)
+[![CI](https://github.com/AndySkaura/mifun-storage/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/AndySkaura/mifun-storage/actions/workflows/docker-publish.yml)
+
+[English](README_EN.md) · 简体中文
+
+**关键词**：图床 · Telegram 图床 · Markdown 图床 · 自托管图床 · 小文件存储 · self-hosted image hosting
+
 米饭云盘是一个基于 Telegram Channel ，无限容量，不占用本机与服务器空间的小文件存储系统，尤其适合部署为
 **个人图床 / Markdown 图床**，用于长期保存并外链访问博客、笔记和论坛中的图片：
 
@@ -11,7 +20,8 @@
 - SQLite 或 MySQL 仅保存目录、文件元数据和 Telegram 映射；
 - 文件二进制只存储在 Telegram Channel；
 - 上传和下载均使用 Node.js Stream，不写本地临时文件；
-- 不包含用户、权限、分享、去重系统。
+- 支持多个存储位置及其匿名权限（隐藏 / 只读 / 可写）、存储位置访问密码与管理员鉴权；
+- 不包含多用户账号体系与文件去重系统，适合个人或小团队自用。
 
 ## 环境要求
 
