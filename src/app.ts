@@ -291,15 +291,16 @@ export async function buildApp(
 
   app.get("/sitemap.xml", async (request, reply) => {
     const siteUrl = resolveSiteUrl(request, options.siteUrl);
+    const lastmod = new Date().toISOString().slice(0, 10);
     await reply
       .type("application/xml; charset=utf-8")
       .send(
         `<?xml version="1.0" encoding="UTF-8"?>\n` +
           `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">` +
-          `<url><loc>${siteUrl}/</loc></url>` +
+          `<url><loc>${siteUrl}/</loc><lastmod>${lastmod}</lastmod></url>` +
           (options.aboutEnabled === false
             ? ""
-            : `<url><loc>${siteUrl}/about</loc></url>`) +
+            : `<url><loc>${siteUrl}/about</loc><lastmod>${lastmod}</lastmod></url>`) +
           `</urlset>`,
       );
   });
@@ -336,9 +337,24 @@ function resolveSiteUrl(
   configuredSiteUrl?: string,
 ): string {
   if (configuredSiteUrl) return configuredSiteUrl.replace(/\/+$/, "");
+  // 服务位于反向代理后时 request.protocol 往往是 http，优先采用代理
+  // 转发的原始协议，避免 sitemap/robots 声明不可达的 http 地址。
+  const forwardedProtoHeader = request.headers["x-forwarded-proto"];
+  const forwardedProto = (
+    Array.isArray(forwardedProtoHeader)
+      ? forwardedProtoHeader[0]
+      : forwardedProtoHeader
+  )
+    ?.split(",", 1)[0]
+    ?.trim()
+    .toLowerCase();
+  const protocol =
+    forwardedProto === "https" || forwardedProto === "http"
+      ? forwardedProto
+      : request.protocol;
   try {
     return new URL(
-      `${request.protocol}://${request.headers.host ?? "localhost"}`,
+      `${protocol}://${request.headers.host ?? "localhost"}`,
     ).origin;
   } catch {
     return "http://localhost";
