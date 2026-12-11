@@ -259,7 +259,9 @@ export async function buildApp(
     const siteUrl = resolveSiteUrl(request, options.siteUrl);
     await reply
       .type("text/plain; charset=utf-8")
-      .send(`User-agent: *\nAllow: /\nSitemap: ${siteUrl}/sitemap.xml\n`);
+      .send(
+        `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${siteUrl}/sitemap.xml\n`,
+      );
   });
 
   app.get("/sitemap.xml", async (request, reply) => {
