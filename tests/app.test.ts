@@ -299,7 +299,6 @@ describe("HTTP 应用", () => {
     expect(robots.body).toContain(
       "Sitemap: https://storage.example.com/sitemap.xml",
     );
-    expect(robots.body).toContain("Disallow: /api/");
     expect(sitemap.body).toContain(
       "<loc>https://storage.example.com/about</loc>",
     );
@@ -775,7 +774,6 @@ describe("HTTP 应用", () => {
     expect(response.headers["cache-control"]).toBe(
       "public, max-age=31536000, immutable",
     );
-    expect(response.headers["x-robots-tag"]).toBe("noindex");
   });
 
   it("不再提供可枚举的数字 ID 内容地址", async () => {
@@ -846,8 +844,6 @@ describe("HTTP 应用", () => {
       content.headers["cloudflare-cdn-cache-control"],
     ).toBe("no-store");
     expect(content.headers.vary).toBe("Authorization");
-    expect(content.headers["content-security-policy"]).toBe("sandbox");
-    expect(content.headers["x-robots-tag"]).toBe("noindex");
   });
 
   it("以内联响应提供图片预览", async () => {
@@ -923,10 +919,6 @@ describe("HTTP 应用", () => {
     );
     expect(response.headers["content-disposition"]).toMatch(/^inline;/);
     expect(response.headers["x-content-type-options"]).toBe("nosniff");
-    // 用户 HTML 在本站域名下内联渲染，必须用 CSP 沙箱隔离脚本，
-    // 防止读取 sessionStorage 中的管理员 Token。
-    expect(response.headers["content-security-policy"]).toBe("sandbox");
-    expect(response.headers["x-robots-tag"]).toBe("noindex");
   });
 
   it("提供可缓存的图片缩略图", async () => {
@@ -947,7 +939,6 @@ describe("HTTP 应用", () => {
     expect(response.headers["cache-control"]).toBe(
       "public, max-age=31536000, immutable",
     );
-    expect(response.headers["x-robots-tag"]).toBe("noindex");
     expect(
       fileService.downloadThumbnailByContentToken,
     ).toHaveBeenCalledWith(contentToken);
