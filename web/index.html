@@ -4,7 +4,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>米饭云盘-小文件tg存储系统</title>
+  <title>米饭云盘 - 基于 Telegram 的免费图床与小文件存储</title>
+  <meta name="description"
+    content="米饭云盘是基于 Telegram Channel 的自托管图床与小文件存储系统：文件二进制只存储在 Telegram，服务器仅保存目录与元数据，适合个人图床、Markdown 图床和长期小文件归档，Docker 一键部署。" />
+  <meta name="keywords" content="米饭云盘,图床,Telegram 图床,Markdown 图床,自托管图床,小文件存储,mifun-storage" />
+  <meta name="author" content="米饭云盘" />
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
+  <link rel="canonical" href="__SEO_CANONICAL_URL__" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="米饭云盘" />
+  <meta property="og:title" content="米饭云盘 - 基于 Telegram 的免费图床与小文件存储" />
+  <meta property="og:description" content="把 Telegram 当作免费存储后端：自托管图床与小文件存储，文件不占服务器磁盘，Docker 一键部署。" />
+  <meta property="og:url" content="__SEO_CANONICAL_URL__" />
+  <meta property="og:image" content="__SEO_IMAGE_URL__" />
+  <meta property="og:image:alt" content="米饭云盘" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="米饭云盘 - 基于 Telegram 的免费图床与小文件存储" />
+  <meta name="twitter:description" content="把 Telegram 当作免费存储后端：自托管图床与小文件存储，文件不占服务器磁盘，Docker 一键部署。" />
+  <meta name="twitter:image" content="__SEO_IMAGE_URL__" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "米饭云盘",
+      "alternateName": "mifun-storage",
+      "url": "__SEO_SITE_URL__",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "zh-CN",
+      "description": "基于 Telegram Channel 的自托管图床与小文件存储系统，文件只存储在 Telegram，适合个人图床、Markdown 图床与小文件长期归档。",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" },
+      "sameAs": ["https://github.com/AndySkaura/mifun-storage"]
+    }
+  </script>
   <link rel="icon" type="image/png" href="./icon.png" />
   <meta name="color-scheme" content="dark light" />
   <script>
@@ -34,9 +67,44 @@
     }
 
     body {
-      height: 100dvh;
+      min-height: 100dvh;
       flex-direction: column;
       gap: 1rem;
+    }
+
+    #seo-intro {
+      flex: none;
+      width: 100%;
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: 1.25rem 1.5rem 2rem;
+      color: #94a3b8;
+      font-size: 0.8125rem;
+      line-height: 1.75;
+    }
+
+    #seo-intro h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1rem;
+      color: #e2e8f0;
+    }
+
+    #seo-intro p {
+      margin: 0 0 0.5rem;
+    }
+
+    #seo-intro ul {
+      margin: 0 0 0.75rem;
+      padding-left: 1.25rem;
+    }
+
+    #seo-intro a {
+      color: #7dd3fc;
+      text-decoration: none;
+    }
+
+    #seo-intro a:hover {
+      text-decoration: underline;
     }
 
     #site-title {
@@ -1219,6 +1287,30 @@
     </div>
 
   </div>
+
+  <!-- 产品介绍（供访客与搜索引擎阅读的真实内容） -->
+  <footer id="seo-intro">
+    <h2>米饭云盘：基于 Telegram 的自托管图床与小文件存储</h2>
+    <p>
+      米饭云盘（mifun-storage）是一个开源的小文件存储系统：文件二进制只存储在 Telegram Channel 中，
+      应用服务器仅用 SQLite 或 MySQL 保存目录、文件元数据与 Telegram 映射，不占用本机与服务器磁盘空间。
+      上传与下载均使用 Node.js Stream 流式转发，不写本地临时文件。
+    </p>
+    <ul>
+      <li>个人图床 / Markdown 图床：图片上传后可通过公开预览链接外链到博客、笔记与论坛；</li>
+      <li>小文件长期归档：文档、电子书、日志、报表与冷数据备份，单文件上传上限 50 MiB；</li>
+      <li>存储位置与权限：多个相互独立的存储空间，支持匿名浏览、只读与可写权限及独立访问密码；</li>
+      <li>Docker 一键部署：官方镜像 andyskaura/mifun-storage，默认内置 SQLite 无需额外数据库。</li>
+    </ul>
+    <p>
+      开源代码与部署文档：
+      <a href="https://github.com/AndySkaura/mifun-storage" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>；
+      本站存储统计：
+      <a href="/about">文件存储统计与格式分析</a>；
+      作者博客：
+      <a href="https://kuraa.cc" target="_blank" rel="noopener noreferrer">大米饭</a>。
+    </p>
+  </footer>
 
   <!-- 管理员登录 -->
   <div id="admin-dialog"

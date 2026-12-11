@@ -353,7 +353,7 @@ describe("HTTP 应用", () => {
     expect(response.statusCode).toBe(200);
     expect(response.headers["content-type"]).toContain("text/html");
     expect(response.body).toContain(
-      "<title>米饭云盘-小文件tg存储系统</title>",
+      "<title>米饭云盘 - 基于 Telegram 的免费图床与小文件存储</title>",
     );
     expect(response.body).toContain('href="/about"');
     expect(response.body).toContain('id="statistics-link"');
@@ -422,6 +422,33 @@ describe("HTTP 应用", () => {
     );
     expect(response.body).not.toContain("alert(");
     expect(response.body).not.toContain("confirm(");
+  });
+
+  it("首页包含 SEO 元信息与产品介绍且静态资源可访问", async () => {
+    app = await buildApp({
+      fileService,
+      maxUploadSize: 1024,
+      adminToken,
+      siteUrl: "https://storage.example.com",
+    });
+
+    const page = await app.inject({ method: "GET", url: "/" });
+    const css = await app.inject({ method: "GET", url: "/tailwind.css" });
+    const icon = await app.inject({ method: "GET", url: "/icon.png" });
+
+    expect(page.statusCode).toBe(200);
+    expect(page.body).toContain('name="description"');
+    expect(page.body).toContain(
+      'rel="canonical" href="https://storage.example.com/"',
+    );
+    expect(page.body).toContain('property="og:title"');
+    expect(page.body).toContain('type="application/ld+json"');
+    expect(page.body).toContain('"@type": "SoftwareApplication"');
+    expect(page.body).not.toContain("__SEO_");
+    expect(page.body).toContain('id="seo-intro"');
+    expect(page.body).toContain("基于 Telegram 的自托管图床");
+    expect(css.statusCode).toBe(200);
+    expect(icon.statusCode).toBe(200);
   });
 
   it("页面使用的文件列表接口正常响应", async () => {
