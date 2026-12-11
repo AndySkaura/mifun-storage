@@ -302,6 +302,38 @@ describe("HTTP 应用", () => {
     expect(sitemap.body).toContain(
       "<loc>https://storage.example.com/about</loc>",
     );
+    expect(sitemap.body).toContain("<lastmod>");
+  });
+
+  it("未配置 SITE_URL 时采用 x-forwarded-proto 生成 https 地址", async () => {
+    app = await buildApp({
+      fileService,
+      maxUploadSize: 1024,
+      adminToken,
+    });
+
+    const headers = {
+      host: "storage.example.com",
+      "x-forwarded-proto": "https",
+    };
+    const robots = await app.inject({
+      method: "GET",
+      url: "/robots.txt",
+      headers,
+    });
+    const sitemap = await app.inject({
+      method: "GET",
+      url: "/sitemap.xml",
+      headers,
+    });
+
+    expect(robots.body).toContain(
+      "Sitemap: https://storage.example.com/sitemap.xml",
+    );
+    expect(sitemap.body).toContain(
+      "<loc>https://storage.example.com/</loc>",
+    );
+    expect(sitemap.body).not.toContain("http://storage.example.com");
   });
 
   it("关闭统计功能后不开放页面和统计 API", async () => {
