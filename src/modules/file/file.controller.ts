@@ -435,7 +435,9 @@ export class FileController {
       .header(
         "content-disposition",
         createContentDisposition(result.filename),
-      );
+      )
+      .header("x-content-type-options", "nosniff")
+      .header("x-robots-tag", "noindex");
     await reply.send(result.stream);
   };
 
@@ -468,7 +470,11 @@ export class FileController {
         createContentDisposition(result.filename, "inline"),
       )
       .header("cache-control", "public, max-age=31536000, immutable")
-      .header("x-content-type-options", "nosniff");
+      .header("x-content-type-options", "nosniff")
+      // 用户上传的 HTML/SVG 以内联方式在本站域名下渲染，沙箱可阻止其
+      // 脚本访问本站源（管理员 Token 位于 sessionStorage）。
+      .header("content-security-policy", "sandbox")
+      .header("x-robots-tag", "noindex");
     await reply.send(result.stream);
   };
 
@@ -487,7 +493,8 @@ export class FileController {
         createContentDisposition(result.filename, "inline"),
       )
       .header("cache-control", "public, max-age=31536000, immutable")
-      .header("x-content-type-options", "nosniff");
+      .header("x-content-type-options", "nosniff")
+      .header("x-robots-tag", "noindex");
     if (result.size > 0n) {
       reply.header("content-length", result.size.toString());
     }
@@ -580,7 +587,12 @@ export class FileController {
       )
       .header("cloudflare-cdn-cache-control", "no-store")
       .header("vary", "Authorization")
-      .header("x-content-type-options", "nosniff");
+      .header("x-content-type-options", "nosniff")
+      .header("x-robots-tag", "noindex");
+    if (mode === "preview") {
+      // 与公开预览一致：沙箱隔离用户 HTML/SVG 的脚本执行环境。
+      reply.header("content-security-policy", "sandbox");
+    }
     if (result.size > 0n) {
       reply.header("content-length", result.size.toString());
     }
