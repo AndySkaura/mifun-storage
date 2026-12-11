@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import Fastify, {
   type FastifyBaseLogger,
   type FastifyInstance,
+  type FastifyReply,
   type FastifyRequest,
 } from "fastify";
 import { timingSafeEqual } from "node:crypto";
@@ -32,6 +33,10 @@ export async function buildApp(
 
   app.addHook("onRequest", async (request, reply) => {
     const requestPath = request.url.split("?", 1)[0] ?? request.url;
+    if (requestPath === "/index.html") {
+      // 首页统一由 / 渲染（注入 SEO 绝对地址），避免静态文件直出占位符。
+      return reply.redirect("/", 301);
+    }
     if (
       options.aboutEnabled === false &&
       (requestPath === "/about" ||
@@ -238,6 +243,26 @@ export async function buildApp(
 
   app.get("/health", async () => ({ status: "ok" }));
 
+  const indexTemplate = await readFile(
+    fileURLToPath(new URL("../web/index.html", import.meta.url)),
+    "utf8",
+  );
+  const renderIndex = async (
+    request: FastifyRequest,
+    reply: FastifyReply,
+  ): Promise<void> => {
+    const siteUrl = resolveSiteUrl(request, options.siteUrl);
+    await reply
+      .type("text/html; charset=utf-8")
+      .send(
+        indexTemplate
+          .replaceAll("__SEO_CANONICAL_URL__", `${siteUrl}/`)
+          .replaceAll("__SEO_SITE_URL__", siteUrl)
+          .replaceAll("__SEO_IMAGE_URL__", `${siteUrl}/icon.png`),
+      );
+  };
+  app.get("/", renderIndex);
+
   const aboutTemplate = await readFile(
     fileURLToPath(new URL("../web/about.html", import.meta.url)),
     "utf8",
@@ -281,7 +306,8 @@ export async function buildApp(
 
   await app.register(fastifyStatic, {
     root: fileURLToPath(new URL("../web", import.meta.url)),
-    index: "index.html",
+    // 首页由上方显式路由渲染（注入 SEO 绝对地址），静态插件只负责资源文件。
+    index: false,
     wildcard: false,
   });
   await app.register(fastifyStatic, {
