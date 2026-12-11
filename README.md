@@ -309,19 +309,6 @@ location ~ ^/api/files/content/[A-Za-z0-9_-]+/(download|preview|thumbnail)$ {
 Cloudflare 中可分别配置一条 `Bypass cache` 规则和一条公共内容
 `Eligible for cache` 规则；公共内容 Edge TTL 可设为一年。
 
-## 接口限流
-
-为防止密码暴力尝试与上传滥用，以下接口按来源 IP 限流，超限返回
-`429` 与错误码 `RATE_LIMITED`：
-
-- 存储位置解锁 `POST /api/storage-locations/:id/unlock`：每 IP 每存储位置
-  5 分钟 10 次；
-- 管理员验证 `POST /api/admin/verify`：每 IP 5 分钟 20 次（验证失败同样计数）；
-- 文件上传 `POST /api/files/upload`：每 IP 10 分钟 60 次。
-
-服务位于反向代理之后时，请确保代理正确转发客户端 IP，否则限流会按
-代理 IP 合并计数。
-
 ## 管理员鉴权
 
 `ADMIN_TOKEN` 未配置或留空时关闭管理员鉴权，所有操作均允许匿名访问。

@@ -12,15 +12,7 @@ export function createFileRoutes(
     app.get("/:id", controller.getFile);
     app.get("/:id/position", controller.getFilePosition);
     app.put("/:id/tags", controller.setFileTags);
-    app.post(
-      "/upload",
-      {
-        config: {
-          rateLimit: { max: 60, timeWindow: "10 minutes" },
-        },
-      },
-      controller.uploadFile,
-    );
+    app.post("/upload", controller.uploadFile);
     app.post(
       "/private-content-links",
       controller.createPrivateContentLinks,

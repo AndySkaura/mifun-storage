@@ -1,5 +1,4 @@
 import multipart from "@fastify/multipart";
-import rateLimit from "@fastify/rate-limit";
 import fastifyStatic from "@fastify/static";
 import { Prisma } from "@prisma/client";
 import Fastify, {
@@ -31,20 +30,6 @@ export async function buildApp(
   options: BuildAppOptions,
 ): Promise<FastifyInstance> {
   const app = Fastify({ logger: options.logger ?? false });
-
-  // 先注册限流插件，使其 onRequest 钩子先于下方鉴权钩子执行，
-  // 这样管理员验证失败（401）的请求也会被计入限流。
-  await app.register(rateLimit, {
-    global: false,
-    errorResponseBuilder: () =>
-      Object.assign(new Error("请求过于频繁，请稍后再试"), {
-        statusCode: 429,
-        error: {
-          code: "RATE_LIMITED",
-          message: "请求过于频繁，请稍后再试",
-        },
-      }),
-  });
 
   app.addHook("onRequest", async (request, reply) => {
     const requestPath = request.url.split("?", 1)[0] ?? request.url;
@@ -139,22 +124,18 @@ export async function buildApp(
         code:
           statusCode === 413
             ? "FILE_TOO_LARGE"
-            : statusCode === 429
-              ? "RATE_LIMITED"
-              : statusCode === 500
-                ? "INTERNAL_ERROR"
-                : "BAD_REQUEST",
+            : statusCode === 500
+              ? "INTERNAL_ERROR"
+              : "BAD_REQUEST",
         message:
           statusCode === 413
             ? "上传文件超过允许的大小"
-            : statusCode === 429
-              ? "请求过于频繁，请稍后再试"
-              : statusCode === 500
-                ? "服务器内部错误"
-                : "message" in standardError &&
-                    typeof standardError.message === "string"
-                  ? standardError.message
-                  : "请求无效",
+            : statusCode === 500
+              ? "服务器内部错误"
+              : "message" in standardError &&
+                  typeof standardError.message === "string"
+                ? standardError.message
+                : "请求无效",
       },
     });
   });
@@ -181,33 +162,9 @@ export async function buildApp(
       maxUploadSize: options.maxUploadSize,
     },
   }));
-  app.post(
-    "/api/admin/verify",
-    {
-      config: {
-        rateLimit: { max: 20, timeWindow: "5 minutes" },
-      },
-    },
-    async (request, reply) => {
-      // 该路由的限流钩子在全局鉴权钩子之后执行，因此 Token 校验改在
-      // handler 内完成，保证验证失败的请求也会被限流计数。
-      if (
-        options.adminToken &&
-        !hasValidAdminToken(
-          request.headers.authorization,
-          options.adminToken,
-        )
-      ) {
-        reply.header("www-authenticate", "Bearer");
-        throw new AppError(
-          401,
-          "ADMIN_AUTH_REQUIRED",
-          "需要管理员 Token 才能执行此操作",
-        );
-      }
-      return { data: { authenticated: true } };
-    },
-  );
+  app.post("/api/admin/verify", async () => ({
+    data: { authenticated: true },
+  }));
   app.get(
     "/api/storage-locations",
     controller.listStorageLocations,
@@ -222,16 +179,6 @@ export async function buildApp(
   );
   app.post(
     "/api/storage-locations/:id/unlock",
-    {
-      config: {
-        rateLimit: {
-          max: 10,
-          timeWindow: "5 minutes",
-          keyGenerator: (request: FastifyRequest) =>
-            `${request.ip}:${(request.params as { id?: string }).id ?? ""}`,
-        },
-      },
-    },
     controller.unlockStorageLocation,
   );
   app.delete(
@@ -441,9 +388,6 @@ function isAnonymousWriteRequest(method: string, url: string): boolean {
   }
   if (method !== "POST") return false;
   return (
-    // 管理员验证路由在 handler 内自检 Token（见 /api/admin/verify），
-    // 全局钩子放行以便限流先计数。
-    path === "/api/admin/verify" ||
     /^\/api\/storage-locations\/[^/]+\/unlock$/.test(path) ||
     path === "/api/files/folder" ||
     path === "/api/files/upload" ||

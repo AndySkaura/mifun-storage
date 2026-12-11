@@ -1012,49 +1012,6 @@ describe("HTTP 应用", () => {
     ).toHaveBeenCalledWith(contentToken);
   });
 
-  it("存储位置解锁接口超过频率上限返回 429", async () => {
-    app = await buildApp({
-      fileService,
-      maxUploadSize: 1024,
-      adminToken,
-    });
-
-    let lastStatus = 0;
-    let lastBody: { error?: { code?: string } } = {};
-    for (let attempt = 0; attempt < 11; attempt += 1) {
-      const response = await app.inject({
-        method: "POST",
-        url: "/api/storage-locations/1/unlock",
-        payload: { password: "wrong-password" },
-      });
-      lastStatus = response.statusCode;
-      lastBody = response.json();
-    }
-
-    expect(lastStatus).toBe(429);
-    expect(lastBody.error?.code).toBe("RATE_LIMITED");
-  });
-
-  it("管理员验证失败请求同样计入限流", async () => {
-    app = await buildApp({
-      fileService,
-      maxUploadSize: 1024,
-      adminToken,
-    });
-
-    let lastStatus = 0;
-    for (let attempt = 0; attempt < 21; attempt += 1) {
-      const response = await app.inject({
-        method: "POST",
-        url: "/api/admin/verify",
-        headers: { authorization: "Bearer <redacted>" },
-      });
-      lastStatus = response.statusCode;
-    }
-
-    expect(lastStatus).toBe(429);
-  });
-
   it("拒绝预览非图片文件", async () => {
     app = await buildApp({
       fileService,
